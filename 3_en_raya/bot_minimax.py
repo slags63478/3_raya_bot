@@ -26,20 +26,32 @@ def valor(tablero, turno, simbolo):
         copia[int(casilla) - 1] = turno
         nota = valor(copia, rival, simbolo)
         notas.append(nota)
-    
-    return
 
+    # C. Elige según de quién es el turno
+    if turno == simbolo:
+        return max(notas)
+    else:
+        return min(notas)
 
+def elegir_casilla(tablero, simbolo):
+    if simbolo == "X":
+        rival = "O"
+    else:
+        rival = "X"
 
-print(valor(["X", "X", "3", "O", "O", "6", "X", "O", "X"], "O", "O"))   # 1
-print(valor(["X", "O", "3", "4", "X", "6", "7", "8", "9"], "O", "O"))   # -1
-print(valor(["1", "2", "3", "4", "5", "6", "7", "8", "9"], "X", "O"))   # 0
+    mejor_nota = -2
+    mejor_casilla = None
 
-real = ["X", "X", "3", "O", "O", "6", "X", "O", "X"]
+    for casilla in casillas_libres(tablero):
+        copia = tablero.copy()
+        copia[int(casilla) - 1] = simbolo
+        nota = valor(copia, rival, simbolo)
 
-copia = real.copy()
-copia[5] = "O"                 # imagino que el bot juega la 6
+        if nota > mejor_nota:
+            mejor_nota = nota
+            mejor_casilla = casilla
+    return mejor_casilla
 
-print(ganador(real))           # None: la partida real sigue
-print(ganador(copia))          # O: la imaginada terminó
-print(puntuar(copia, "O"))     # 1: jugar la 6 es bueno
+print(elegir_casilla(["1", "2", "3", "X", "O", "O", "X", "O", "X"], "O"))   # 2
+print(elegir_casilla(["X", "X", "3", "O", "O", "6", "X", "O", "X"], "O"))   # 6, gana
+print(elegir_casilla(["X", "X", "3", "4", "O", "6", "7", "8", "9"], "O"))   # 3, bloquea
