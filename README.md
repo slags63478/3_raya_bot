@@ -23,3 +23,4 @@ python -m unittest
 - `juegos/tres_en_raya.py`: las reglas del 3 en raya.
 - `jugar.py`: la partida por consola.
 - `tests/`: los tests.
+- `bots/`: los bots. Se prueban con `python -m bots.bot_azar`.
