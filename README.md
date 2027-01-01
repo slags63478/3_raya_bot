@@ -17,7 +17,7 @@ Proyecto personal para aprender a programar bots en Python haciendo juegos. La i
 | --- | --- | --- |
 | Azar | Elige cualquier casilla libre | Hecho |
 | Minimax | Mira todas las jugadas posibles hasta el final y nunca pierde | Hecho |
-| Minimax con límite | Solo mira unas pocas jugadas, así que se le puede ganar | Pendiente |
+| Minimax con límite | Solo mira unas pocas jugadas, así que se le puede ganar | Hecho |
 | Alfa-beta | Juega como el minimax, pero descarta jugadas para ir más rápido | Pendiente |
 
 ## Jugar en tu PC

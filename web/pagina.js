@@ -13,6 +13,7 @@ const DIBUJOS = {
 };
 
 let python;       // las funciones de puente.py
+let niveles = []; // lo que hay en niveles.json
 let numPartida = 0; // sube en cada partida, para descartar turnos de la anterior
 
 async function leer(ruta) {
@@ -25,8 +26,8 @@ async function cargar() {
   if (location.protocol === "file:") {
     throw new Error("Esta página no funciona con doble clic. Ábrela con un servidor: en la carpeta del proyecto ejecuta «python -m http.server» y entra en http://localhost:8000/web/");
   }
-  const niveles = JSON.parse(await leer("niveles.json"));
-  ponerNiveles(niveles);
+  niveles = JSON.parse(await leer("niveles.json"));
+  ponerNiveles();
 
   avisar("Cargando Python… La primera vez puede tardar un poco.");
   const { loadPyodide } = await import(PYODIDE + "pyodide.mjs");
@@ -42,10 +43,10 @@ async function cargar() {
   python = pyodide.pyimport("puente");
 }
 
-function ponerNiveles(niveles) {
-  $("niveles").replaceChildren(...niveles.map(({ nombre, bot }, i) => {
+function ponerNiveles() {
+  $("niveles").replaceChildren(...niveles.map(({ nombre }, i) => {
     const opcion = document.createElement("input");
-    Object.assign(opcion, { type: "radio", name: "bot", value: bot, defaultChecked: i === 0 });
+    Object.assign(opcion, { type: "radio", name: "nivel", value: i, defaultChecked: i === 0 });
     const texto = document.createElement("span");
     texto.textContent = nombre;
     const etiqueta = document.createElement("label");
@@ -70,7 +71,7 @@ function mostrarError(error) {
 
 function opciones() {
   const datos = new FormData($("opciones"));
-  return { simbolo: datos.get("simbolo"), bot: datos.get("bot") };
+  return { simbolo: datos.get("simbolo"), nivel: niveles[datos.get("nivel")] };
 }
 
 function dibujar(estado, { turnoPersona }) {
@@ -114,9 +115,10 @@ function nuevaPartida() {
   numPartida += 1;
   $("tablero").classList.remove("error");
   $("aviso").hidden = true;
-  const { simbolo, bot } = opciones();
+  const { simbolo, nivel } = opciones();
+  const limite = "limite" in nivel ? [nivel.limite] : [];
   try {
-    mostrar(python.nueva_partida(simbolo, bot), true);
+    mostrar(python.nueva_partida(simbolo, nivel.bot, ...limite), true);
   } catch (error) {
     mostrarError(error);
   }

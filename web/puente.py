@@ -14,11 +14,12 @@ from tres_en_raya import casillas_libres, crear_tablero, ganador
 partida = {}
 
 
-def nueva_partida(persona, nombre_bot):
+def nueva_partida(persona, nombre_bot, limite=None):
     partida["tablero"] = crear_tablero()
     partida["persona"] = persona
     partida["bot"] = "O" if persona == "X" else "X"
     partida["nombre_bot"] = nombre_bot
+    partida["limite"] = limite
     partida["elegir"] = importlib.import_module(nombre_bot).elegir_casilla
     return estado()
 
@@ -33,6 +34,8 @@ def juega_bot():
     # bot_azar solo pide el tablero; los demás piden también su símbolo.
     if len(inspect.signature(partida["elegir"]).parameters) == 1:
         argumentos.pop()
+    if partida["limite"] is not None:
+        argumentos.append(partida["limite"])
     casilla = partida["elegir"](*argumentos)
     if casilla not in casillas_libres(partida["tablero"]):
         raise ValueError(

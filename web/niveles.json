@@ -1,4 +1,5 @@
 [
   { "nombre": "Fácil", "bot": "bot_azar" },
+  { "nombre": "Medio", "bot": "bot_minimax", "limite": 2 },
   { "nombre": "Difícil", "bot": "bot_minimax" }
 ]
