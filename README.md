@@ -3,7 +3,7 @@ Trabajo personal para aprender a programar bots con IA y redes neuronales y hace
 
 ## Jugar
 
-Por ahora es para dos personas por consola. Solo hace falta Python.
+Por consola, contra otra persona o contra un bot. Solo hace falta Python.
 
 ```
 python jugar.py
