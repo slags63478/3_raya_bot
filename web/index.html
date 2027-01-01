@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3 en raya</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M7 7 25 25M25 7 7 25' stroke='%231f4fd1' stroke-width='5' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="pagina.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>3 en raya</h1>
+
+    <form id="opciones">
+      <fieldset>
+        <legend>Tu ficha</legend>
+        <div class="grupo">
+          <label><input type="radio" name="simbolo" value="X" checked><span class="x">X</span></label>
+          <label><input type="radio" name="simbolo" value="O"><span class="o">O</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Nivel</legend>
+        <div class="grupo" id="niveles"></div>
+      </fieldset>
+    </form>
+
+    <p id="mensaje" role="status">Cargando…</p>
+
+    <div id="tablero" aria-busy="true">
+      <div id="casillas"></div>
+      <svg id="trazos" viewBox="0 0 300 300" aria-hidden="true">
+        <path d="M100 8 C102 90 98 200 101 292"/>
+        <path d="M200 9 C197 110 203 190 199 291"/>
+        <path d="M8 101 C90 98 200 103 292 99"/>
+        <path d="M9 199 C110 203 190 197 291 201"/>
+        <g id="lineas"></g>
+      </svg>
+      <div id="aviso">
+        <div class="giro" aria-hidden="true"></div>
+        <p id="aviso-texto">Cargando Python…</p>
+      </div>
+    </div>
+
+    <button id="nueva" type="button" disabled>Nueva partida</button>
+    <noscript>Esta página necesita JavaScript para funcionar.</noscript>
+  </main>
+</body>
+</html>

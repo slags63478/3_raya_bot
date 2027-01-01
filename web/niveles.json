@@ -1,0 +1,4 @@
+[
+  { "nombre": "Fácil", "bot": "bot_azar" },
+  { "nombre": "Difícil", "bot": "bot_minimax" }
+]
