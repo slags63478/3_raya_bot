@@ -8,10 +8,13 @@ def puntuar (tablero, simbolo):
         return -1
     return 0
 
-def valor(tablero, turno, simbolo):
+def valor(tablero, turno, simbolo, limite):
     # si el juego terminó, devuelve la puntuación
     if ganador(tablero) is not None or len(casillas_libres(tablero)) == 0:
         return puntuar(tablero, simbolo)
+    
+    if limite == 0:
+        return 0
     
     # Quién juega después
     if turno == "X":
@@ -24,7 +27,7 @@ def valor(tablero, turno, simbolo):
     for casilla in casillas_libres(tablero):
         copia = tablero.copy()
         copia[int(casilla) - 1] = turno
-        nota = valor(copia, rival, simbolo)
+        nota = valor(copia, rival, simbolo, limite - 1)
         notas.append(nota)
 
     # C. Elige según de quién es el turno
@@ -33,7 +36,7 @@ def valor(tablero, turno, simbolo):
     else:
         return min(notas)
 
-def elegir_casilla(tablero, simbolo):
+def elegir_casilla(tablero, simbolo, limite=9):
     if simbolo == "X":
         rival = "O"
     else:
@@ -45,7 +48,7 @@ def elegir_casilla(tablero, simbolo):
     for casilla in casillas_libres(tablero):
         copia = tablero.copy()
         copia[int(casilla) - 1] = simbolo
-        nota = valor(copia, rival, simbolo)
+        nota = valor(copia, rival, simbolo, limite - 1)
 
         if nota > mejor_nota:
             mejor_nota = nota
