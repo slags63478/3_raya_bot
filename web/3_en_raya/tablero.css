@@ -1,0 +1,135 @@
+/* La partida de 3 en raya. Colores, letra y botones vienen de cuaderno.css. */
+main {
+  width: min(100%, 26rem);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: auto;
+  padding: 1rem;
+  display: grid;
+  grid-template:
+    "volver  volver"
+    "titulo  ficha"
+    "nivel   nivel"
+    "mensaje mensaje"
+    "tablero tablero"
+    "nueva   nueva" / 1fr auto;
+  align-content: center;
+  gap: .625rem 1rem;
+}
+.volver { grid-area: volver; justify-self: start; }
+h1 { grid-area: titulo; align-self: end; font-size: clamp(1.75rem, 9.5vw, 2.25rem); letter-spacing: -.02em; }
+
+/* Opciones */
+#opciones { display: contents; }
+.ficha { grid-area: ficha; }
+.nivel { grid-area: nivel; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0 0 .25rem; font-size: .9375rem; color: var(--tinta-suave); }
+.grupo { display: flex; flex-wrap: wrap; gap: .5rem; }
+.grupo label { position: relative; cursor: pointer; }
+.grupo input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.grupo span {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 .9375rem;
+  border: 2px solid var(--borde);
+  border-radius: var(--a-mano-corto);
+  background: var(--papel);
+  font-weight: 600;
+}
+.grupo .x { color: var(--azul); }
+.grupo .o { color: var(--rojo); }
+.grupo input:checked + span { border-color: var(--tinta); background: var(--subrayador); }
+.grupo input:focus-visible + span { outline: 3px solid var(--azul); outline-offset: 2px; }
+#detalle { min-height: 1.45em; margin-top: .375rem; color: var(--tinta-suave); }
+
+#mensaje { grid-area: mensaje; min-height: 1.45em; font-size: 1.375rem; font-weight: 700; }
+
+/* Tablero */
+/* El alto manda: así la partida entera cabe en la pantalla del móvil. */
+#tablero {
+  --lado: min(100%, 23rem, 48vh);
+  grid-area: tablero;
+  position: relative;
+  width: var(--lado);
+  aspect-ratio: 1;
+  justify-self: center;
+}
+@supports (height: 1svh) {
+  #tablero { --lado: min(100%, 23rem, 48svh); }
+}
+#casillas {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+}
+.casilla {
+  margin: 4%;
+  padding: 0;
+  border: 0;
+  border-radius: .75rem;
+  background: none;
+  color: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.casilla:not(:disabled) { cursor: pointer; }
+.casilla:focus-visible { outline-offset: -2px; }
+@media (hover: hover) {
+  .casilla:not(:disabled):hover { background: #1f4fd114; }
+}
+.casilla.gana { background: var(--subrayador); }
+.casilla svg { display: block; width: 100%; height: 100%; }
+.casilla path + path { animation-delay: .14s; }
+
+#trazos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#lineas .trazo { stroke-width: 7; animation-duration: .45s; animation-delay: .3s; }
+
+#nueva { grid-area: nueva; }
+
+/* Aviso de carga o de error */
+#aviso {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .875rem;
+  padding: 1rem;
+  background: #fbfcffeb;
+  text-align: center;
+}
+#aviso[hidden] { display: none; }
+#aviso p { max-width: 18rem; overflow-wrap: anywhere; }
+.giro {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 4px solid var(--borde);
+  border-top-color: var(--azul);
+  border-radius: 50%;
+  animation: girar .9s linear infinite;
+}
+.error .giro { display: none; }
+@keyframes girar { to { transform: rotate(1turn); } }
+
+/* Móvil en horizontal: el tablero al lado de las opciones */
+@media (orientation: landscape) and (max-height: 40rem) {
+  main {
+    width: min(100%, 48rem);
+    grid-template:
+      "volver  volver  tablero"
+      "titulo  ficha   tablero"
+      "nivel   nivel   tablero"
+      "mensaje mensaje tablero"
+      "nueva   nueva   tablero" / 1fr auto auto;
+    column-gap: 1.5rem;
+  }
+  #tablero { width: min(86vh, 46vw); align-self: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .giro { animation-duration: 3s; }
+}

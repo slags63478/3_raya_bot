@@ -1,0 +1,77 @@
+/* El estilo común de toda la web: una hoja de cuaderno.
+   Lo terminado va a boli (azul, rojo, tinta) y lo que está en obras, a lápiz. */
+@import url("https://cdn.jsdelivr.net/npm/@fontsource-variable/shantell-sans@5/index.css");
+
+:root {
+  color-scheme: light;
+  --papel: #fbfcff;
+  --cuadricula: #e3ecf8;
+  --tinta: #1c2945;
+  --tinta-suave: #55617c;
+  --borde: #c3cfe2;
+  --azul: #1f4fd1;
+  --rojo: #cf2f2a;
+  --lapiz: #8a92a3;
+  --subrayador: #ffe55e;
+  /* Esquinas desiguales, como un recuadro hecho a mano */
+  --a-mano: 1.25rem .5rem 1.5rem .625rem / .625rem 1.375rem .5rem 1.25rem;
+  --a-mano-corto: .75rem .375rem .875rem .375rem / .375rem .75rem .375rem .75rem;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    linear-gradient(var(--cuadricula) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
+    linear-gradient(90deg, var(--cuadricula) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem,
+    var(--papel);
+  color: var(--tinta);
+  font: 400 1rem/1.45 "Shantell Sans Variable", "Segoe UI", system-ui, sans-serif;
+}
+
+h1, h2, p { margin: 0; }
+h1, h2 { line-height: 1.1; font-weight: 700; text-wrap: balance; }
+
+a { color: var(--azul); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+
+.boton {
+  display: inline-grid;
+  place-items: center;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: var(--a-mano-corto);
+  background: var(--tinta);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.boton:disabled { opacity: .5; cursor: default; }
+@media (hover: hover) {
+  .boton:hover:not(:disabled) { background: #2c3d63; }
+}
+
+/* Trazos de los dibujos. Cada uno mide 100 (pathLength) y se dibuja solo. */
+.trazo {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trazo.x { stroke: var(--azul); stroke-width: 9; }
+.trazo.o { stroke: var(--rojo); stroke-width: 9; }
+.se-dibuja {
+  stroke-dasharray: 100;
+  animation: dibujar .28s ease-out backwards;
+}
+@keyframes dibujar { from { stroke-dashoffset: 100; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .se-dibuja { animation: none; }
+}

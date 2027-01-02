@@ -1,46 +1,26 @@
 // Dibuja el tablero y le pasa las jugadas a Python (puente.py).
 // Aquí no hay reglas del juego: qué es legal y quién gana lo dice Python.
 
-const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
-const JUEGO = "../3_en_raya/";
+const JUEGO = "../../3_en_raya/";
 
 const $ = (id) => document.getElementById(id);
 const esperar = (ms) => new Promise((listo) => setTimeout(listo, ms));
 
 const DIBUJOS = {
-  X: '<path class="x" pathLength="100" d="M26 25 C42 42 60 58 75 76"/><path class="x" pathLength="100" d="M75 24 C60 41 41 60 25 75"/>',
-  O: '<path class="o" pathLength="100" d="M52 23 C33 22 22 36 23 52 C24 68 36 78 51 77 C67 76 78 65 77 49 C76 34 66 24 50 23"/>',
+  X: '<path class="trazo x se-dibuja" pathLength="100" d="M26 25 C42 42 60 58 75 76"/><path class="trazo x se-dibuja" pathLength="100" d="M75 24 C60 41 41 60 25 75"/>',
+  O: '<path class="trazo o se-dibuja" pathLength="100" d="M52 23 C33 22 22 36 23 52 C24 68 36 78 51 77 C67 76 78 65 77 49 C76 34 66 24 50 23"/>',
 };
 
-let python;       // las funciones de puente.py
-let niveles = []; // lo que hay en niveles.json
+let python;         // las funciones de puente.py
+let niveles = [];   // lo que hay en niveles.json
 let numPartida = 0; // sube en cada partida, para descartar turnos de la anterior
 
-async function leer(ruta) {
-  const respuesta = await fetch(ruta, { cache: "no-cache" });
-  if (!respuesta.ok) throw new Error(`No se pudo leer ${ruta}`);
-  return respuesta.text();
-}
-
 async function cargar() {
-  if (location.protocol === "file:") {
-    throw new Error("Esta página no funciona con doble clic. Ábrela con un servidor: en la carpeta del proyecto ejecuta «python -m http.server» y entra en http://localhost:8000/web/");
-  }
   niveles = JSON.parse(await leer("niveles.json"));
   ponerNiveles();
-
-  avisar("Cargando Python… La primera vez puede tardar un poco.");
-  const { loadPyodide } = await import(PYODIDE + "pyodide.mjs");
-  const pyodide = await loadPyodide({ indexURL: PYODIDE });
-
-  avisar("Preparando los bots…");
-  const archivos = ["tres_en_raya", ...new Set(niveles.map((n) => n.bot))]
-    .map((nombre) => [`${nombre}.py`, `${JUEGO}${nombre}.py`]);
-  archivos.push(["puente.py", "puente.py"]);
-  await Promise.all(archivos.map(async ([nombre, ruta]) => {
-    pyodide.FS.writeFile(nombre, await leer(ruta));
-  }));
-  python = pyodide.pyimport("puente");
+  contarNivel();
+  const archivos = ["tres_en_raya", ...new Set(niveles.map((n) => n.bot))];
+  python = await cargarPython([...archivos.map((a) => `${JUEGO}${a}.py`), "puente.py"], avisar);
 }
 
 function ponerNiveles() {
@@ -53,6 +33,10 @@ function ponerNiveles() {
     etiqueta.append(opcion, texto);
     return etiqueta;
   }));
+}
+
+function contarNivel() {
+  $("detalle").textContent = opciones().nivel.detalle;
 }
 
 function avisar(texto) {
@@ -91,7 +75,7 @@ function dibujar(estado, { turnoPersona }) {
   $("lineas").innerHTML = estado.lineas.map((linea) => {
     const [a, b] = [linea[0], linea[2]].map((i) => [(i % 3) * 100 + 50, Math.floor(i / 3) * 100 + 50]);
     const [dx, dy] = [Math.sign(b[0] - a[0]) * 34, Math.sign(b[1] - a[1]) * 34];
-    return `<line pathLength="100" x1="${a[0] - dx}" y1="${a[1] - dy}" x2="${b[0] + dx}" y2="${b[1] + dy}"/>`;
+    return `<line class="trazo se-dibuja" pathLength="100" x1="${a[0] - dx}" y1="${a[1] - dy}" x2="${b[0] + dx}" y2="${b[1] + dy}"/>`;
   }).join("");
 }
 
@@ -144,6 +128,8 @@ for (let i = 1; i <= 9; i++) {
   boton.addEventListener("click", () => jugar(String(i)));
   $("casillas").append(boton);
 }
+
+$("opciones").addEventListener("change", contarNivel);
 
 cargar().then(() => {
   $("nueva").disabled = false;

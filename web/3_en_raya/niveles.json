@@ -1,0 +1,5 @@
+[
+  { "nombre": "Fácil", "bot": "bot_azar", "detalle": "Juega al azar, sin pensar." },
+  { "nombre": "Difícil", "bot": "bot_minimax", "limite": 3, "detalle": "Ve 3 jugadas. Se le puede ganar." },
+  { "nombre": "Imposible", "bot": "bot_minimax", "detalle": "Ve todos los finales posibles." }
+]
