@@ -12,6 +12,7 @@ main {
     "nivel   nivel"
     "mensaje mensaje"
     "tablero tablero"
+    "marcador marcador"
     "nueva   nueva" / 1fr auto;
   align-content: center;
   gap: .625rem 1rem;
@@ -48,9 +49,10 @@ legend { padding: 0 0 .25rem; font-size: .9375rem; color: var(--tinta-suave); }
 #mensaje { grid-area: mensaje; min-height: 1.45em; font-size: 1.375rem; font-weight: 700; }
 
 /* Tablero */
-/* El alto manda: así la partida entera cabe en la pantalla del móvil. */
+/* El tablero ocupa el alto que dejan libre las opciones (24.5rem), así la
+   partida entera cabe en la pantalla del móvil. */
 #tablero {
-  --lado: min(100%, 23rem, 48vh);
+  --lado: min(100%, 23rem, max(14.5rem, 100vh - 24.5rem));
   grid-area: tablero;
   position: relative;
   width: var(--lado);
@@ -58,7 +60,7 @@ legend { padding: 0 0 .25rem; font-size: .9375rem; color: var(--tinta-suave); }
   justify-self: center;
 }
 @supports (height: 1svh) {
-  #tablero { --lado: min(100%, 23rem, 48svh); }
+  #tablero { --lado: min(100%, 23rem, max(14.5rem, 100svh - 24.5rem)); }
 }
 #casillas {
   position: absolute;
@@ -87,6 +89,18 @@ legend { padding: 0 0 .25rem; font-size: .9375rem; color: var(--tinta-suave); }
 
 #trazos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #lineas .trazo { stroke-width: 7; animation-duration: .45s; animation-delay: .3s; }
+
+#marcador {
+  grid-area: marcador;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 .5rem;
+}
+#marcador div { display: flex; align-items: baseline; gap: .375rem; }
+#marcador dt { color: var(--tinta-suave); }
+#marcador dd { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
 
 #nueva { grid-area: nueva; }
 
@@ -124,6 +138,7 @@ legend { padding: 0 0 .25rem; font-size: .9375rem; color: var(--tinta-suave); }
       "titulo  ficha   tablero"
       "nivel   nivel   tablero"
       "mensaje mensaje tablero"
+      "marcador marcador tablero"
       "nueva   nueva   tablero" / 1fr auto auto;
     column-gap: 1.5rem;
   }

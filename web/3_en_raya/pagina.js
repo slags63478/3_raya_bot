@@ -15,10 +15,39 @@ let python;         // las funciones de puente.py
 let niveles = [];   // lo que hay en niveles.json
 let numPartida = 0; // sube en cada partida, para descartar turnos de la anterior
 
+// El marcador se guarda en este navegador, con una cuenta por nivel.
+const GUARDADO = "3_raya_bot/3_en_raya/marcador";
+const marcador = leerMarcador();
+
+function leerMarcador() {
+  try {
+    return JSON.parse(localStorage.getItem(GUARDADO)) ?? {};
+  } catch {
+    return {}; // sin permiso para guardar: cuenta solo hasta cerrar la página
+  }
+}
+
+function cuentaDelNivel() {
+  return marcador[opciones().nivel.nombre] ??= { ganadas: 0, empates: 0, perdidas: 0 };
+}
+
+function apuntar({ ganador }) {
+  const resultado = ganador === null ? "empates" : ganador === opciones().simbolo ? "ganadas" : "perdidas";
+  cuentaDelNivel()[resultado] += 1;
+  try {
+    localStorage.setItem(GUARDADO, JSON.stringify(marcador));
+  } catch { /* se queda en memoria */ }
+  pintarMarcador();
+}
+
+function pintarMarcador() {
+  for (const [resultado, veces] of Object.entries(cuentaDelNivel())) $(resultado).textContent = veces;
+}
+
 async function cargar() {
   niveles = JSON.parse(await leer("niveles.json"));
   ponerNiveles();
-  contarNivel();
+  mostrarNivel();
   const archivos = ["tres_en_raya", ...new Set(niveles.map((n) => n.bot))];
   python = await cargarPython([...archivos.map((a) => `${JUEGO}${a}.py`), "puente.py"], avisar);
 }
@@ -35,8 +64,9 @@ function ponerNiveles() {
   }));
 }
 
-function contarNivel() {
+function mostrarNivel() {
   $("detalle").textContent = opciones().nivel.detalle;
+  pintarMarcador();
 }
 
 function avisar(texto) {
@@ -92,6 +122,7 @@ function mostrar(json, turnoPersona) {
   const estado = JSON.parse(json);
   dibujar(estado, { turnoPersona: turnoPersona && !estado.terminado });
   anunciar(estado, turnoPersona);
+  if (estado.terminado) apuntar(estado);
   return estado;
 }
 
@@ -129,7 +160,7 @@ for (let i = 1; i <= 9; i++) {
   $("casillas").append(boton);
 }
 
-$("opciones").addEventListener("change", contarNivel);
+$("opciones").addEventListener("change", mostrarNivel);
 
 cargar().then(() => {
   $("nueva").disabled = false;
